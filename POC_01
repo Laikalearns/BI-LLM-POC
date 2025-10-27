@@ -1,0 +1,392 @@
+import React, { useState } from 'react';
+import { BarChart3, Database, MessageSquare, TrendingUp, FileText, Brain, Send, Download } from 'lucide-react';
+
+const BILLMApp = () => {
+  const [activeTab, setActiveTab] = useState('chat');
+  const [messages, setMessages] = useState([
+    { role: 'assistant', content: 'Hello! I\'m your Business Intelligence Assistant. I can help you analyze data, generate SQL queries, create reports, and provide insights. What would you like to explore today?' }
+  ]);
+  const [inputText, setInputText] = useState('');
+  const [selectedDataSource, setSelectedDataSource] = useState('sales');
+
+  // Simulated business data
+  const businessData = {
+    sales: {
+      total: '$2.4M',
+      growth: '+15.3%',
+      topProduct: 'Product A',
+      topRegion: 'West Coast'
+    },
+    customers: {
+      total: '12,450',
+      churnRate: '3.2%',
+      avgLifetime: '$8,450',
+      satisfaction: '4.2/5'
+    },
+    inventory: {
+      totalItems: '5,234',
+      lowStock: '42 items',
+      turnoverRate: '6.5x',
+      warehouseCost: '$125K/mo'
+    }
+  };
+
+  const sampleQueries = [
+    { text: 'Show me sales trends for last quarter', category: 'analytics' },
+    { text: 'Generate SQL to find top customers', category: 'sql' },
+    { text: 'Analyze customer churn patterns', category: 'insights' },
+    { text: 'Create executive summary report', category: 'reports' }
+  ];
+
+  const handleSendMessage = () => {
+    if (!inputText.trim()) return;
+
+    // Add user message
+    const userMessage = { role: 'user', content: inputText };
+    setMessages(prev => [...prev, userMessage]);
+
+    // Simulate LLM response based on query type
+    setTimeout(() => {
+      let response = generateResponse(inputText);
+      setMessages(prev => [...prev, { role: 'assistant', content: response }]);
+    }, 1000);
+
+    setInputText('');
+  };
+
+  const generateResponse = (query) => {
+    const lowerQuery = query.toLowerCase();
+    
+    if (lowerQuery.includes('sql') || lowerQuery.includes('query')) {
+      return `I've generated a SQL query for you:\n\n\`\`\`sql\nSELECT \n  customer_id,\n  SUM(order_total) as total_revenue,\n  COUNT(*) as order_count\nFROM orders\nWHERE order_date >= DATE_SUB(CURRENT_DATE, INTERVAL 90 DAY)\nGROUP BY customer_id\nORDER BY total_revenue DESC\nLIMIT 10;\n\`\`\`\n\nThis query will find your top 10 customers by revenue in the last 90 days. Would you like me to explain any part of it or modify the timeframe?`;
+    }
+    
+    if (lowerQuery.includes('trend') || lowerQuery.includes('sales')) {
+      return `Based on the ${selectedDataSource} data:\n\n📊 **Sales Analysis:**\n- Total Revenue: ${businessData.sales.total}\n- Growth Rate: ${businessData.sales.growth} YoY\n- Top Performer: ${businessData.sales.topProduct}\n- Leading Region: ${businessData.sales.topRegion}\n\n**Key Insights:**\n1. Sales show strong upward momentum with 15.3% growth\n2. West Coast region outperforming by 23%\n3. Product A driving 40% of revenue\n\n**Recommendations:**\n- Increase inventory for Product A\n- Expand marketing in West Coast\n- Investigate East Coast underperformance`;
+    }
+    
+    if (lowerQuery.includes('churn') || lowerQuery.includes('customer')) {
+      return `**Customer Churn Analysis:**\n\n📉 Current churn rate: ${businessData.customers.churnRate}\n👥 Total customers: ${businessData.customers.total}\n💰 Avg customer lifetime value: ${businessData.customers.avgLifetime}\n\n**Key Findings:**\n- Customers churning after 8-12 months\n- 60% of churn from low-engagement users\n- Support ticket response time correlates with retention\n\n**Action Items:**\n1. Implement re-engagement campaign at month 6\n2. Improve support response time (target: <2 hours)\n3. Create loyalty program for high-value customers`;
+    }
+    
+    if (lowerQuery.includes('report') || lowerQuery.includes('summary')) {
+      return `**Executive Summary Report - Q4 2025**\n\n**Financial Performance:**\n- Revenue: ${businessData.sales.total} (${businessData.sales.growth})\n- Customer Base: ${businessData.customers.total}\n- Churn Rate: ${businessData.customers.churnRate}\n\n**Operational Metrics:**\n- Inventory Items: ${businessData.inventory.totalItems}\n- Turnover Rate: ${businessData.inventory.turnoverRate}\n- Low Stock Alerts: ${businessData.inventory.lowStock}\n\n**Strategic Recommendations:**\n1. Scale operations in high-growth regions\n2. Optimize inventory management\n3. Enhance customer retention programs\n\nWould you like me to dive deeper into any specific area?`;
+    }
+    
+    return `I understand you're asking about "${query}". I can help you with:\n\n- **Data Analysis**: Get insights from your business data\n- **SQL Generation**: Create queries to extract specific information\n- **Report Creation**: Generate executive summaries and detailed reports\n- **Trend Analysis**: Identify patterns and forecast future performance\n\nWhat specific aspect would you like to explore?`;
+  };
+
+  const handleSampleQuery = (query) => {
+    setInputText(query);
+  };
+
+  const tabs = [
+    { id: 'chat', label: 'AI Assistant', icon: MessageSquare },
+    { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+    { id: 'sql', label: 'SQL Generator', icon: Database },
+    { id: 'insights', label: 'Insights', icon: Brain }
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50">
+      {/* Header */}
+      <div className="bg-white shadow-sm border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="bg-gradient-to-br from-blue-600 to-indigo-600 p-2 rounded-lg">
+                <Brain className="text-white" size={28} />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">BI Intelligence Pro</h1>
+                <p className="text-sm text-gray-600">LLM-Powered Business Analytics</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <select 
+                value={selectedDataSource}
+                onChange={(e) => setSelectedDataSource(e.target.value)}
+                className="px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              >
+                <option value="sales">Sales Data</option>
+                <option value="customers">Customer Data</option>
+                <option value="inventory">Inventory Data</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Navigation Tabs */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="flex gap-1">
+            {tabs.map(tab => {
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-2 px-6 py-3 border-b-2 transition-colors ${
+                    activeTab === tab.id
+                      ? 'border-blue-600 text-blue-600 font-medium'
+                      : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
+                  }`}
+                >
+                  <Icon size={18} />
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-6 py-6">
+        {activeTab === 'chat' && (
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            {/* Sample Queries Sidebar */}
+            <div className="lg:col-span-1">
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+                <h3 className="font-semibold text-gray-900 mb-3">Quick Actions</h3>
+                <div className="space-y-2">
+                  {sampleQueries.map((query, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => handleSampleQuery(query.text)}
+                      className="w-full text-left px-3 py-2 text-sm bg-gray-50 hover:bg-blue-50 rounded-lg transition-colors text-gray-700 hover:text-blue-700"
+                    >
+                      {query.text}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-gray-200">
+                  <h4 className="font-semibold text-gray-900 mb-2 text-sm">Data Summary</h4>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Revenue:</span>
+                      <span className="font-medium">{businessData.sales.total}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Customers:</span>
+                      <span className="font-medium">{businessData.customers.total}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Growth:</span>
+                      <span className="font-medium text-green-600">{businessData.sales.growth}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Chat Interface */}
+            <div className="lg:col-span-3">
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200 flex flex-col h-[600px]">
+                {/* Messages Area */}
+                <div className="flex-1 overflow-y-auto p-6 space-y-4">
+                  {messages.map((msg, idx) => (
+                    <div
+                      key={idx}
+                      className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                    >
+                      <div
+                        className={`max-w-[80%] rounded-lg px-4 py-3 ${
+                          msg.role === 'user'
+                            ? 'bg-blue-600 text-white'
+                            : 'bg-gray-100 text-gray-900'
+                        }`}
+                      >
+                        <p className="whitespace-pre-line text-sm leading-relaxed">{msg.content}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Input Area */}
+                <div className="border-t border-gray-200 p-4">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={inputText}
+                      onChange={(e) => setInputText(e.target.value)}
+                      onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                      placeholder="Ask me anything about your business data..."
+                      className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    />
+                    <button
+                      onClick={handleSendMessage}
+                      className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 font-medium"
+                    >
+                      <Send size={18} />
+                      Send
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'analytics' && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="bg-blue-100 p-3 rounded-lg">
+                  <TrendingUp className="text-blue-600" size={24} />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-gray-900">Sales Performance</h3>
+                  <p className="text-sm text-gray-600">Last 90 days</p>
+                </div>
+              </div>
+              <div className="space-y-3">
+                <div>
+                  <div className="flex justify-between mb-1">
+                    <span className="text-sm text-gray-600">Revenue</span>
+                    <span className="text-sm font-semibold">{businessData.sales.total}</span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div className="bg-blue-600 h-2 rounded-full" style={{width: '85%'}}></div>
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between mb-1">
+                    <span className="text-sm text-gray-600">Growth Rate</span>
+                    <span className="text-sm font-semibold text-green-600">{businessData.sales.growth}</span>
+                  </div>
+                  <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div className="bg-green-600 h-2 rounded-full" style={{width: '76%'}}></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="bg-purple-100 p-3 rounded-lg">
+                  <Database className="text-purple-600" size={24} />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-gray-900">Customer Metrics</h3>
+                  <p className="text-sm text-gray-600">Current status</p>
+                </div>
+              </div>
+              <div className="space-y-3">
+                <div className="flex justify-between">
+                  <span className="text-sm text-gray-600">Total Customers</span>
+                  <span className="text-sm font-semibold">{businessData.customers.total}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-sm text-gray-600">Churn Rate</span>
+                  <span className="text-sm font-semibold">{businessData.customers.churnRate}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-sm text-gray-600">Avg Lifetime Value</span>
+                  <span className="text-sm font-semibold">{businessData.customers.avgLifetime}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="bg-orange-100 p-3 rounded-lg">
+                  <BarChart3 className="text-orange-600" size={24} />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-gray-900">Inventory Status</h3>
+                  <p className="text-sm text-gray-600">Real-time data</p>
+                </div>
+              </div>
+              <div className="space-y-3">
+                <div className="flex justify-between">
+                  <span className="text-sm text-gray-600">Total Items</span>
+                  <span className="text-sm font-semibold">{businessData.inventory.totalItems}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-sm text-gray-600">Low Stock</span>
+                  <span className="text-sm font-semibold text-orange-600">{businessData.inventory.lowStock}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-sm text-gray-600">Turnover Rate</span>
+                  <span className="text-sm font-semibold">{businessData.inventory.turnoverRate}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'sql' && (
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">SQL Query Generator</h2>
+            <p className="text-gray-600 mb-6">Describe what data you need, and I'll generate the SQL query for you.</p>
+            
+            <div className="bg-gray-50 rounded-lg p-4 mb-4">
+              <h3 className="font-semibold text-gray-900 mb-2">Example Query:</h3>
+              <pre className="text-sm bg-gray-900 text-green-400 p-4 rounded overflow-x-auto">
+{`SELECT 
+  p.product_name,
+  SUM(o.quantity) as total_sold,
+  SUM(o.quantity * o.unit_price) as revenue,
+  AVG(o.unit_price) as avg_price
+FROM orders o
+JOIN products p ON o.product_id = p.id
+WHERE o.order_date >= DATE_SUB(CURRENT_DATE, INTERVAL 30 DAY)
+GROUP BY p.product_name
+ORDER BY revenue DESC
+LIMIT 10;`}
+              </pre>
+            </div>
+
+            <button className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium">
+              <Download size={18} />
+              Export Query
+            </button>
+          </div>
+        )}
+
+        {activeTab === 'insights' && (
+          <div className="space-y-6">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+              <h2 className="text-xl font-bold text-gray-900 mb-4">AI-Generated Insights</h2>
+              
+              <div className="space-y-4">
+                <div className="border-l-4 border-green-500 pl-4 py-2">
+                  <h3 className="font-semibold text-gray-900 mb-1">🚀 Opportunity Detected</h3>
+                  <p className="text-gray-700 text-sm">
+                    West Coast sales are outperforming by 23%. Consider increasing marketing budget and inventory allocation to this region for Q1 2026.
+                  </p>
+                </div>
+
+                <div className="border-l-4 border-yellow-500 pl-4 py-2">
+                  <h3 className="font-semibold text-gray-900 mb-1">⚠️ Risk Alert</h3>
+                  <p className="text-gray-700 text-sm">
+                    Customer churn rate has increased by 0.8% this quarter. Primary cause: slow support response times. Recommended action: hire 2 additional support staff.
+                  </p>
+                </div>
+
+                <div className="border-l-4 border-blue-500 pl-4 py-2">
+                  <h3 className="font-semibold text-gray-900 mb-1">📊 Trend Analysis</h3>
+                  <p className="text-gray-700 text-sm">
+                    Product A sales show consistent 5% monthly growth. Inventory turnover rate suggests potential stock shortage by mid-January. Increase next order by 30%.
+                  </p>
+                </div>
+
+                <div className="border-l-4 border-purple-500 pl-4 py-2">
+                  <h3 className="font-semibold text-gray-900 mb-1">💡 Recommendation</h3>
+                  <p className="text-gray-700 text-sm">
+                    High-value customers (top 20%) generate 65% of revenue. Create VIP loyalty program with dedicated account manager to reduce churn in this segment.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default BILLMApp;
